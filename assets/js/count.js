@@ -1,9 +1,19 @@
 /* Tidy Nook: lightweight visit and outbound-click counter.
-   No cookies, no identifiers, no third-party script file. Two numbers per page
-   view and one for each Amazon click, held by a plain counter service. */
+   Counts only loads that look like a real person: our own verification loads
+   carry ?nc=1 and are ignored, crawlers and headless browsers are ignored, and a
+   load with no referrer and no earlier visit is ignored too. The one cookie this
+   sets is a plain first-party flag (tn_v) so a returning visit can be told from a
+   first one; it holds no identifier and builds no profile. */
 (function () {
   var NS = "tidynookstudio2026";
   var BASE = "https://abacus.jasoncameron.dev";
+  var FLAG = "tn_v";
+  var FLAG_MAX_AGE = 31536000; /* one year */
+
+  /* Verification loads: any URL carrying nc=1 must not move any number. */
+  if (/(^|[?&])nc=1(&|$)/.test(location.search)) return;
+
+  var MACHINE = /bot|crawl|spider|slurp|archiv|scrap|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|curl|wget|python-requests|python-urllib|go-http-client|java\/|libwww|monitor|preview|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot|embedly|w3c_validator|ahrefs|semrush|mj12|dotbot|petalbot|yandex/i;
 
   function pageKey() {
     var p = location.pathname
@@ -26,9 +36,44 @@
     }
   }
 
-  hit("site");
-  hit(pageKey());
+  function hasFlag() {
+    try {
+      return document.cookie.split(";").some(function (c) {
+        return c.trim().indexOf(FLAG + "=") === 0;
+      });
+    } catch (e) {
+      return false;
+    }
+  }
 
+  function setFlag() {
+    try {
+      document.cookie = FLAG + "=1; path=/; max-age=" + FLAG_MAX_AGE + "; SameSite=Lax";
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function isMachine() {
+    try {
+      if (navigator.webdriver) return true;
+      return MACHINE.test(navigator.userAgent || "");
+    } catch (e) {
+      return true; /* if we cannot tell, do not count */
+    }
+  }
+
+  if (!isMachine()) {
+    var returning = hasFlag();
+    var referred = !!document.referrer;
+    if (referred || returning) {
+      hit("real");
+      hit("real-" + pageKey());
+    }
+    setFlag();
+  }
+
+  /* Amazon clicks: unchanged, one number per click and one per page. */
   document.addEventListener(
     "click",
     function (ev) {
