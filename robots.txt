@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /stats.html
 Allow: /
 
 Sitemap: https://tidynookstudio.github.io/sitemap.xml
