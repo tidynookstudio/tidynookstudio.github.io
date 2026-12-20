@@ -408,6 +408,16 @@ p { margin: 0 0 1.15em; }
   padding: 0.1em 0.12em 0 0;
   color: var(--amber);
 }
+
+/* a disclosure box is not prose: no drop cap on it */
+.prose > p.pick-disclosure:first-of-type::first-letter {
+  float: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+}
 .prose h2 { scroll-margin-top: 5.5rem; }
 .prose h2 + p, .prose h3 + p { margin-top: 0; }
 .prose ul, .prose ol { margin: 0 0 1.3em; padding-left: 1.15rem; }
@@ -931,3 +941,21 @@ p { margin: 0 0 1.15em; }
   color: var(--cream-faint);
   text-transform: uppercase;
 }
+
+/* ---------- bullet block shape (closet and bathroom, 19 Dec 2026) ---------- */
+.pick .pick-why-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.pick .pick-bullets { margin: 0 0 0.15rem; padding: 0 0 0 1.05rem; }
+.pick .pick-bullets li {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--cream-dim);
+  margin: 0 0 0.32rem;
+}
+.pick .pick-bullets li:last-child { margin-bottom: 0; }
