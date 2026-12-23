@@ -3,3 +3,4 @@ Disallow: /stats.html
 Allow: /
 
 Sitemap: https://tidynookstudio.github.io/sitemap.xml
+Sitemap: https://tidynookstudio.github.io/sitemap-index.xml
