@@ -1039,3 +1039,18 @@ p { margin: 0 0 1.15em; }
   .cozy-samples { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; align-items: start; }
   .cozy-sample { max-width: none; }
 }
+
+.cozy-also-section .wrap { max-width: 44rem; }
+.cozy-also {
+  border-top: 1px solid var(--line);
+  padding-top: 1.4rem;
+  color: var(--cream-dim);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.cozy-also strong { color: var(--cream); font-weight: 600; }
+
+@media (min-width: 900px) {
+  .cozy-samples--pair { grid-template-columns: repeat(2, 1fr); }
+  .cozy-samples--pair .cozy-sample { max-width: 560px; }
+}
