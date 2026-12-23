@@ -959,3 +959,83 @@ p { margin: 0 0 1.15em; }
   margin: 0 0 0.32rem;
 }
 .pick .pick-bullets li:last-child { margin-bottom: 0; }
+
+/* ---------------------------------------------- coloring book sales page */
+
+.cozy-top { padding-top: 3rem; }
+.cozy-cover {
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.cozy-cover img { display: block; width: 100%; height: auto; }
+.cozy-top .wrap { text-align: center; }
+.cozy-top h1 { max-width: 22ch; margin-left: auto; margin-right: auto; }
+.cozy-eyebrow { margin-bottom: 0.9rem; }
+.cozy-lede {
+  max-width: 34rem;
+  margin: 1.1rem auto 0;
+  color: var(--cream-dim);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.cozy-buy { margin: 2rem 0 0; }
+.btn-lg {
+  padding: 1rem 2rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.09em;
+  background: var(--amber);
+  color: #17120c;
+  border-color: var(--amber);
+}
+.btn-lg:hover { background: var(--amber-bright); border-color: var(--amber-bright); color: #17120c; }
+
+.cozy-facts-section .wrap { max-width: 44rem; }
+.cozy-facts {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.cozy-facts li {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--cream-dim);
+  line-height: 1.55;
+}
+.cozy-facts strong { color: var(--cream); font-weight: 600; }
+
+.cozy-samples-section .wrap { max-width: 1180px; }
+.cozy-note { color: var(--cream-faint); font-size: 0.92rem; margin: 0.4rem 0 1.6rem; }
+.cozy-samples {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  justify-items: center;
+}
+.cozy-sample { margin: 0; max-width: 560px; width: 100%; }
+.cozy-sample img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.cozy-sample figcaption {
+  margin-top: 0.7rem;
+  color: var(--cream-faint);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cozy-terms-section .legal { max-width: 44rem; }
+.cozy-terms p { color: var(--cream-dim); }
+
+@media (min-width: 900px) {
+  .cozy-samples { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; align-items: start; }
+  .cozy-sample { max-width: none; }
+}
