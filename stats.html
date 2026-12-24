@@ -35,13 +35,11 @@
   <tbody id="rows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
 
-<<<<<<< Updated upstream
 <h2>Where they come from</h2>
 <table>
   <thead><tr><th>Source</th><th class="n">Visitors</th></tr></thead>
   <tbody id="srcrows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
-=======
 <h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
 <p class="sub" id="substamp">Loading snapshot...</p>
 <table>
@@ -49,7 +47,6 @@
   <tbody id="subrows"><tr><td colspan="5">Loading...</td></tr></tbody>
 </table>
 <p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>Views since last snapshot</b> is that same number minus the previous snapshot. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
->>>>>>> Stashed changes
 
 <p class="note">Counts only real visitors: crawlers, our own checks (any URL with <code>nc=1</code>) and first loads that arrived from nowhere are skipped. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
 <p><button id="refresh" type="button">Refresh</button></p>
@@ -98,7 +95,22 @@
     var out = PAGES.map(function (p, i) { return [p[1], pageVals[i]]; });
 
     out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
+    var totalArrived = await get("substack-arrivals");
     rows.innerHTML = "";
+    var trT = document.createElement("tr");
+    var tdT1 = document.createElement("td");
+    tdT1.innerHTML = "<b>Arrived on site from Substack, all posts</b>";
+    var tdT2 = document.createElement("td");
+    tdT2.className = "n";
+    tdT2.innerHTML = "<b>" + (totalArrived === null ? "?" : totalArrived.toLocaleString()) + "</b>";
+    var tdT3 = document.createElement("td");
+    tdT3.className = "n"; tdT3.textContent = "-";
+    var tdT4 = document.createElement("td");
+    tdT4.className = "n"; tdT4.textContent = "-";
+    var tdT5 = document.createElement("td");
+    tdT5.className = "n"; tdT5.textContent = "-";
+    trT.appendChild(tdT1); trT.appendChild(tdT2); trT.appendChild(tdT3); trT.appendChild(tdT4); trT.appendChild(tdT5);
+    rows.appendChild(trT);
     out.forEach(function (row) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
@@ -114,7 +126,6 @@
     stamp.textContent = "Read at " + now.toLocaleString() + " - this page is private and not linked from the site.";
   }
 
-<<<<<<< Updated upstream
   /* Referring hosts we read. Keys are what count.js writes: the hostname with
      www. stripped and dots turned into dashes. Internal navigation is not
      counted as a source at all, so this site never appears here. */
@@ -185,7 +196,8 @@
       tr.appendChild(td1); tr.appendChild(td2);
       rows.appendChild(tr);
     });
-=======
+  }
+
 
   async function loadSubstack() {
     var rows = document.getElementById("subrows");
@@ -225,11 +237,11 @@
       rows.appendChild(tr);
     });
     stamp.textContent = "Their numbers pulled " + new Date(latest.at).toLocaleString() + " - " + (prev ? "delta against " + new Date(prev.at).toLocaleString() : "no earlier snapshot to compare yet") + ".";
->>>>>>> Stashed changes
   }
 
   document.getElementById("refresh").addEventListener("click", load);
   loadSubstack();
+  loadSources();
   load();
 })();
 </script>

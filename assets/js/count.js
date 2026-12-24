@@ -70,7 +70,11 @@
   function fromSubstack() {
     try {
       var q = location.search || "";
-      return /(^|[?&])utm_source=substack(&|$)/i.test(q) || /(^|[?&])ref=substack(&|$)/i.test(q);
+      if (/(^|[?&])utm_source=substack(&|$)/i.test(q) || /(^|[?&])ref=substack(&|$)/i.test(q)) return true;
+      try {
+        return /(^|\.)coloringclub\.substack\.com$/i.test(location.ancestorOrigins && location.ancestorOrigins.length ? "" : "") ||
+               /coloringclub\.substack\.com|substack\.com/i.test(document.referrer || "");
+      } catch (e) { return false; }
     } catch (e) { return false; }
   }
 
