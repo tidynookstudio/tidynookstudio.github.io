@@ -1131,3 +1131,36 @@ p { margin: 0 0 1.15em; }
   color: var(--cream-faint);
   font-size: 0.92rem;
 }
+
+/* Print: the sheets are the product, so print them on paper, not as a dark page */
+@media print {
+  :root {
+    --ink: #ffffff;
+    --ink-soft: #ffffff;
+    --ink-2: #ffffff;
+    --ink-3: #f6f3ee;
+    --cream: #141210;
+    --cream-dim: #3a352e;
+    --cream-faint: #5a534a;
+    --amber: #8a5a22;
+    --amber-bright: #8a5a22;
+    --line: rgba(0, 0, 0, 0.22);
+    --line-strong: rgba(0, 0, 0, 0.45);
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #141210 !important;
+  }
+  .site-header, .site-footer, .site-nav, .nav-toggle, .skip-link,
+  .print-btn, .print-note, .footer-grid, .footer-social, .share, .related {
+    display: none !important;
+  }
+  .wrap { max-width: 100% !important; padding: 0 !important; }
+  .check { break-inside: avoid; border-color: rgba(0,0,0,0.25) !important; }
+  a { color: #141210 !important; text-decoration: none !important; }
+  .section { break-inside: auto; }
+  .page-head { margin-bottom: 8pt !important; }
+  .check { padding: 1.5pt 0 !important; }
+  h2 { margin: 10pt 0 4pt !important; }
+}
