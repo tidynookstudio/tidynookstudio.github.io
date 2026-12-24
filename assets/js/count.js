@@ -39,6 +39,16 @@
   /* Verification loads: any URL carrying nc=1 must not move any number. */
   if (/(^|[?&])nc=1(&|$)/.test(location.search)) return;
 
+  /* Our own browser is excluded. Opening any page with ?tnx=1 sets the tn_x
+     cookie on that browser; from then on nothing it opens or clicks moves a
+     number. Set once on the studio's own browser, never on a reader's. */
+  try {
+    if (/(^|[?&])tnx=1(&|$)/.test(location.search)) {
+      document.cookie = "tn_x=1; max-age=31536000; path=/; SameSite=Lax";
+    }
+  } catch (e) { /* a flag must never break the page */ }
+  if (/(^|;\s*)tn_x=1(;|$)/.test(document.cookie)) return;
+
   var MACHINE = /bot|crawl|spider|slurp|archiv|scrap|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|curl|wget|python-requests|python-urllib|go-http-client|java\/|libwww|monitor|preview|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot|embedly|w3c_validator|ahrefs|semrush|mj12|dotbot|petalbot|yandex/i;
 
   function pageKey() {
@@ -181,6 +191,9 @@
      its own, the product on its own, and the running total. The richest key goes
      first for the same reason the visit keys do - a click that opens a new tab
      can drop the last request. */
+  /* Same machine test as the visit block: a headless browser that gets past
+     the nc=1 guard must not record a click either. */
+  if (!isMachine()) {
   document.addEventListener(
     "click",
     function (ev) {
@@ -199,5 +212,6 @@
     },
     true
   );
+  }
 })();
 
