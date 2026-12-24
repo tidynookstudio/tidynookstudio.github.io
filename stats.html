@@ -205,6 +205,23 @@
   }
 
 
+  /* One readable date for the snapshot line: "24 Dec, 6:16 PM", in the
+     reader's timezone, never the browser's locale order. */
+  function fmtWhen(iso) {
+    try {
+      var d = new Date(iso);
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+        hour12: true, timeZone: "Africa/Cairo"
+      }).formatToParts(d);
+      var get = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; return ""; };
+      var ampm = (get("dayPeriod") || "").toUpperCase();
+      return get("day") + " " + get("month") + ", " + get("hour") + ":" + get("minute") + " " + ampm;
+    } catch (e) {
+      return String(iso).slice(0, 16).replace("T", " ");
+    }
+  }
+
   async function loadSubstack() {
     var rows = document.getElementById("subrows");
     var stamp = document.getElementById("substamp");
@@ -253,7 +270,7 @@
       });
       rows.appendChild(tr);
     });
-    stamp.textContent = "Their numbers pulled " + new Date(latest.at).toLocaleString() + " - " + (prev ? "delta against " + new Date(prev.at).toLocaleString() : "no earlier snapshot to compare yet") + ".";
+    stamp.textContent = "Their numbers pulled " + fmtWhen(latest.at) + " - " + (prev ? "delta against " + fmtWhen(prev.at) : "no earlier snapshot to compare yet") + ".";
   }
 
   document.getElementById("refresh").addEventListener("click", load);
