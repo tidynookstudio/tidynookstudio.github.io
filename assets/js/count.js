@@ -80,6 +80,23 @@
     }
   }
 
+  /* Referrer host for the source keys: "" when the visit arrived with no
+     referrer, null when it came from our own pages (internal navigation is not
+     a source), otherwise the hostname with www. stripped and dots turned into
+     dashes, so pinterest.com becomes pinterest-com. */
+  function referrerHost() {
+    try {
+      if (!document.referrer) return "";
+      var h = new URL(document.referrer).hostname.toLowerCase();
+      if (!h) return "";
+      if (h === location.hostname.toLowerCase()) return null;
+      h = h.replace(/^www\./, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return h || null;
+    } catch (e) {
+      return null; /* if we cannot read it, record no source rather than a wrong one */
+    }
+  }
+
   function isMachine() {
     try {
       if (navigator.webdriver) return true;
@@ -95,6 +112,16 @@
     if (referred || returning) {
       hit("real");
       hit("real-" + pageKey());
+      /* Where the visit came from. A referred visit also gets its source host
+         and that host plus the landing page; a visit that counts but carries no
+         referrer goes into ref-none, which is the direct row on the stats page. */
+      var src = referrerHost();
+      if (src === "") {
+        hit("ref-none");
+      } else if (src) {
+        hit("ref-" + src);
+        hit("ref-" + src + "-" + pageKey());
+      }
     }
     setFlag();
   }
