@@ -48,6 +48,7 @@
 </table>
 <p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>New views (ours removed)</b> is that same number minus the previous snapshot, minus every open we logged in <code>/data/our-views.json</code> in that window; it never goes below zero, and when every new view in the window was ours it says so underneath. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
 
+<p class="note" id="pagenote"></p>
 <p class="note">Counts only real visitors: crawlers, our own checks (any URL with <code>nc=1</code>) and first loads that arrived from nowhere are skipped. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
 <p><button id="refresh" type="button">Refresh</button></p>
 
@@ -55,7 +56,61 @@
 (function () {
   var NS = "tidynookstudio2026";
   var BASE = "https://abacus.jasoncameron.dev/get/" + NS + "/";
-  var PAGES = [["about", "about"], ["affiliate-disclosure", "affiliate disclosure"], ["contact", "contact"], ["home", "Home"], ["links", "links"], ["posts", "posts"], ["posts-bedroom-storage-without-a-closet", "Post: bedroom storage without a closet"], ["posts-candle-warmer-lamp", "Post: candle warmer lamp"], ["posts-closet-organization-for-a-small-closet", "Post: closet organization for a small closet"], ["posts-coffee-bar-organization-for-a-small-kitchen", "Post: coffee bar organization for a small kitchen"], ["posts-desk-organization-for-a-small-apartment", "Post: desk organization for a small apartment"], ["posts-entryway-storage-for-narrow-halls", "Post: entryway storage for narrow halls"], ["posts-garage-organization-that-still-fits-the-car", "Post: garage organization that still fits the car"], ["posts-home-office-organization-for-a-desk-you-work-at", "Post: home office organization for a desk you work at"], ["posts-kitchen-cabinet-organization-that-fits", "Post: kitchen cabinet organization that fits"], ["posts-kitchen-organization-where-to-start", "Post: kitchen organization where to start"], ["posts-laundry-room-organization-for-a-small-space", "Post: laundry room organization for a small space"], ["posts-lighted-vanity-mirror", "Post: lighted vanity mirror"], ["posts-linen-closet-organization-that-stays-sorted", "Post: linen closet organization that stays sorted"], ["posts-pantry-organization-for-a-small-kitchen", "Post: pantry organization for a small kitchen"], ["posts-refrigerator-organization-by-shelf-height", "Post: refrigerator organization by shelf height"], ["posts-room-divider-for-a-studio-apartment", "Post: room divider for a studio apartment"], ["posts-rotating-corner-bookshelf", "Post: rotating corner bookshelf"], ["posts-small-bathroom-storage-ideas", "Post: small bathroom storage ideas"], ["posts-small-kitchen-drawer-and-under-sink-organization", "Post: small kitchen drawer and under sink organization"], ["posts-warm-moody-decor-on-a-budget", "Post: warm moody decor on a budget"], ["privacy", "privacy"], ["shop", "shop"]];
+  /* Only used if the sitemap cannot be read. The real list is built from the
+     site's own sitemap below, so a page that is live shows up here without
+     anyone remembering to add it. */
+  var FALLBACK_PAGES = [["about", "about"], ["affiliate-disclosure", "affiliate disclosure"], ["contact", "contact"], ["home", "Home"], ["links", "links"], ["posts", "posts"], ["posts-bedroom-storage-without-a-closet", "Post: bedroom storage without a closet"], ["posts-candle-warmer-lamp", "Post: candle warmer lamp"], ["posts-closet-organization-for-a-small-closet", "Post: closet organization for a small closet"], ["posts-coffee-bar-organization-for-a-small-kitchen", "Post: coffee bar organization for a small kitchen"], ["posts-desk-organization-for-a-small-apartment", "Post: desk organization for a small apartment"], ["posts-entryway-storage-for-narrow-halls", "Post: entryway storage for narrow halls"], ["posts-garage-organization-that-still-fits-the-car", "Post: garage organization that still fits the car"], ["posts-home-office-organization-for-a-desk-you-work-at", "Post: home office organization for a desk you work at"], ["posts-kitchen-cabinet-organization-that-fits", "Post: kitchen cabinet organization that fits"], ["posts-kitchen-organization-where-to-start", "Post: kitchen organization where to start"], ["posts-laundry-room-organization-for-a-small-space", "Post: laundry room organization for a small space"], ["posts-lighted-vanity-mirror", "Post: lighted vanity mirror"], ["posts-linen-closet-organization-that-stays-sorted", "Post: linen closet organization that stays sorted"], ["posts-pantry-organization-for-a-small-kitchen", "Post: pantry organization for a small kitchen"], ["posts-refrigerator-organization-by-shelf-height", "Post: refrigerator organization by shelf height"], ["posts-room-divider-for-a-studio-apartment", "Post: room divider for a studio apartment"], ["posts-rotating-corner-bookshelf", "Post: rotating corner bookshelf"], ["posts-small-bathroom-storage-ideas", "Post: small bathroom storage ideas"], ["posts-small-kitchen-drawer-and-under-sink-organization", "Post: small kitchen drawer and under sink organization"], ["posts-warm-moody-decor-on-a-budget", "Post: warm moody decor on a budget"], ["privacy", "privacy"], ["shop", "shop"]];
+
+
+  /* The site's own page list. Every URL in the sitemap becomes a row, using the
+     same key count.js writes: the path with .html stripped and slashes turned
+     into dashes, and "/" as home. */
+  function pageFromUrl(u) {
+    var p;
+    try { p = new URL(u).pathname; } catch (e) { return null; }
+    if (!p) return null;
+    p = p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+    if (!p) return ["home", "Home"];
+    var seg = p.replace(/^\//, "").split("/");
+    var last = seg[seg.length - 1].replace(/[^a-zA-Z0-9-]/g, "");
+    if (!last) return null;
+    var key = p.replace(/^\//, "").replace(/\//g, "-").replace(/[^a-zA-Z0-9-]/g, "");
+    var label = last.replace(/-/g, " ");
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    if (seg.length > 1) {
+      var kind = seg[0];
+      if (kind === "posts") label = "Post: " + last.replace(/-/g, " ");
+      else if (kind === "printables") label = "Printable: " + last.replace(/-/g, " ");
+      else if (kind === "coloring") label = "Coloring: " + last.replace(/-/g, " ");
+      else if (kind === "products") label = "Product: " + last.replace(/-/g, " ");
+      else label = kind + ": " + last.replace(/-/g, " ");
+    }
+    return [key, label];
+  }
+
+  async function sitePages() {
+    try {
+      var r = await fetch("/sitemap.xml", { cache: "no-store" });
+      var txt = await r.text();
+      var urls = txt.match(/<loc>[^<]+<\/loc>/g) || [];
+      var seen = {};
+      var out = [];
+      urls.forEach(function (m) {
+        var u = m.replace(/<\/?loc>/g, "").trim();
+        var p = pageFromUrl(u);
+        if (!p || seen[p[0]]) return;
+        seen[p[0]] = 1;
+        out.push(p);
+      });
+      /* Anything already counted under a key that is not in the sitemap still
+         deserves a row, or a page that moved looks like it vanished. */
+      FALLBACK_PAGES.forEach(function (p) {
+        if (!seen[p[0]]) { seen[p[0]] = 1; out.push(p); }
+      });
+      if (out.length) return out;
+    } catch (e) { /* fall through */ }
+    return FALLBACK_PAGES;
+  }
 
   function getOnce(key) {
     return fetch(BASE + key, { cache: "no-store" })
@@ -112,21 +167,61 @@
     var clicks = await get("amazon-click");
     document.getElementById("clicks").textContent = clicks === null ? "\u2014" : clicks.toLocaleString();
 
-    var pageVals = await getAll(PAGES.map(function (p) { return "real-" + p[0]; }));
-    var out = PAGES.map(function (p, i) { return [p[1], pageVals[i]]; });
-
-    out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
+    var PAGES = await sitePages();
     rows.innerHTML = "";
-    out.forEach(function (row) {
+    var rowEls = [];
+    var cellEls = [];
+    PAGES.forEach(function (p) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
-      td1.textContent = row[0];
+      td1.textContent = p[1];
       var td2 = document.createElement("td");
       td2.className = "n";
-      td2.textContent = row[1] === null ? "\u2014" : (row[1] || 0).toLocaleString();
+      td2.textContent = "\u00b7";
       tr.appendChild(td1); tr.appendChild(td2);
       rows.appendChild(tr);
+      rowEls.push(tr); cellEls.push(td2);
     });
+
+    /* Two keys at a time, with a pause between pairs. Asking for the whole list
+       at once is what the counter throttles, and a throttled read used to look
+       like a page with no visits. Every row is drawn first, so no page can go
+       missing from the table while the numbers arrive. */
+    var vals = [];
+    var failed = 0;
+    var sum = 0;
+    for (var i = 0; i < PAGES.length; i += 2) {
+      var part = PAGES.slice(i, i + 2);
+      var got = await Promise.all(part.map(function (p) { return get("real-" + p[0]); }));
+      for (var k = 0; k < got.length; k++) {
+        var idx = i + k;
+        vals[idx] = got[k];
+        if (got[k] === null) { failed += 1; cellEls[idx].textContent = "\u2014"; }
+        else { sum += got[k]; cellEls[idx].textContent = got[k].toLocaleString(); }
+      }
+      if (i + 2 < PAGES.length) await pause(320);
+    }
+
+    /* Highest first, so the page still reads like a league table. */
+    var order = PAGES.map(function (p, i) { return i; });
+    order.sort(function (a, b) { return (vals[b] || 0) - (vals[a] || 0); });
+    order.forEach(function (i) { rows.appendChild(rowEls[i]); });
+
+    var pn = document.getElementById("pagenote");
+    if (pn) {
+      var tot = await get("real");
+      if (tot === null) {
+        pn.textContent = "The counter did not answer for the total, so visits without a recorded page cannot be worked out this time.";
+      } else {
+        var missing = Math.max(0, tot - sum);
+        pn.textContent = missing
+          ? missing.toLocaleString() + " of " + tot.toLocaleString() + " counted visits have no page recorded against them. Most of those arrived before the per-page counters went in, so they are not lost traffic."
+          : "Every counted visit has a page recorded against it.";
+      }
+      if (failed) {
+        pn.textContent += " " + failed + " page" + (failed === 1 ? "" : "s") + " could not be read from the counter and show a dash; refresh to try again.";
+      }
+    }
     await loadSources();
     var now = new Date();
     stamp.textContent = "Read at " + now.toLocaleString() + " - this page is private and not linked from the site.";
