@@ -35,11 +35,21 @@
   <tbody id="rows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
 
+<<<<<<< Updated upstream
 <h2>Where they come from</h2>
 <table>
   <thead><tr><th>Source</th><th class="n">Visitors</th></tr></thead>
   <tbody id="srcrows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
+=======
+<h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
+<p class="sub" id="substamp">Loading snapshot...</p>
+<table>
+  <thead><tr><th>Post</th><th class="n">Their views</th><th class="n">Their opens</th><th class="n">Views since last snapshot</th><th class="n">Arrived on site</th></tr></thead>
+  <tbody id="subrows"><tr><td colspan="5">Loading...</td></tr></tbody>
+</table>
+<p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>Views since last snapshot</b> is that same number minus the previous snapshot. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
+>>>>>>> Stashed changes
 
 <p class="note">Counts only real visitors: crawlers, our own checks (any URL with <code>nc=1</code>) and first loads that arrived from nowhere are skipped. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
 <p><button id="refresh" type="button">Refresh</button></p>
@@ -104,6 +114,7 @@
     stamp.textContent = "Read at " + now.toLocaleString() + " - this page is private and not linked from the site.";
   }
 
+<<<<<<< Updated upstream
   /* Referring hosts we read. Keys are what count.js writes: the hostname with
      www. stripped and dots turned into dashes. Internal navigation is not
      counted as a source at all, so this site never appears here. */
@@ -174,9 +185,51 @@
       tr.appendChild(td1); tr.appendChild(td2);
       rows.appendChild(tr);
     });
+=======
+
+  async function loadSubstack() {
+    var rows = document.getElementById("subrows");
+    var stamp = document.getElementById("substamp");
+    var snap = null;
+    try {
+      var r = await fetch("/data/substack.json", { cache: "no-store" });
+      snap = await r.json();
+    } catch (e) { snap = null; }
+    if (!snap || !snap.snapshots || !snap.snapshots.length) {
+      rows.innerHTML = '<tr><td colspan="5">No snapshot yet.</td></tr>';
+      stamp.textContent = "No snapshot stored yet.";
+      return;
+    }
+    var snaps = snap.snapshots;
+    var latest = snaps[snaps.length - 1];
+    var prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
+    var slugs = Object.keys(latest.posts);
+    var out = [];
+    for (var i = 0; i < slugs.length; i++) {
+      var slug = slugs[i];
+      var cur = latest.posts[slug];
+      var before = prev && prev.posts[slug] ? prev.posts[slug].views : null;
+      await pause(320);
+      var arrived = await get("substack-arrivals-" + slug);
+      out.push([cur.title || slug, cur.views, cur.opens, before === null ? "first snapshot" : (cur.views - before), arrived]);
+    }
+    rows.innerHTML = "";
+    out.forEach(function (row) {
+      var tr = document.createElement("tr");
+      row.forEach(function (val, idx) {
+        var td = document.createElement("td");
+        if (idx > 0) td.className = "n";
+        td.textContent = typeof val === "number" ? val.toLocaleString() : val;
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+    stamp.textContent = "Their numbers pulled " + new Date(latest.at).toLocaleString() + " - " + (prev ? "delta against " + new Date(prev.at).toLocaleString() : "no earlier snapshot to compare yet") + ".";
+>>>>>>> Stashed changes
   }
 
   document.getElementById("refresh").addEventListener("click", load);
+  loadSubstack();
   load();
 })();
 </script>

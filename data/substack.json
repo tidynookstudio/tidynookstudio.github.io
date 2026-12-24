@@ -1,0 +1,40 @@
+{
+  "note": "Substack's own numbers, pulled from their dashboard API and stored here. Never added to the first-party counter.",
+  "snapshots": [
+    {
+      "at": "2026-12-24T18:16:00+02:00",
+      "posts": {
+        "the-one-page-cleaning-checklist-free": {
+          "title": "Free Cleaning Checklist: Daily, Weekly, Monthly (Printable)",
+          "views": 3,
+          "opens": 1,
+          "sent": 2
+        },
+        "pantry-shelf-life-how-long-40-staples": {
+          "title": "Pantry shelf life: how long 40 staples actually last",
+          "views": 1,
+          "opens": 0,
+          "sent": 2
+        },
+        "free-coloring-pages-for-toddlers": {
+          "title": "Free Coloring Pages for Toddlers: 3 Printable Pages, Ages 2 to 5",
+          "views": 7,
+          "opens": 1,
+          "sent": 2
+        },
+        "move-out-cleaning-checklist-room": {
+          "title": "Move-Out Cleaning Checklist: Room by Room",
+          "views": 0,
+          "opens": 0,
+          "sent": 2
+        },
+        "how-often-to-wash-everything-sheets": {
+          "title": "How Often to Wash Everything",
+          "views": 0,
+          "opens": 0,
+          "sent": 2
+        }
+      }
+    }
+  ]
+}

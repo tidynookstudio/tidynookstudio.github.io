@@ -62,6 +62,18 @@
     }
   }
 
+  /* Arrivals from Substack: a reader who follows a link from one of our
+     Substack posts lands here with utm_source=substack. Counted separately from
+     ordinary page views so the publication can be judged on readers who arrived,
+     not on Substack's own unfiltered view count. Same guards as everything else:
+     nc=1 never counts, and nothing that looks like a machine counts. */
+  function fromSubstack() {
+    try {
+      var q = location.search || "";
+      return /(^|[?&])utm_source=substack(&|$)/i.test(q) || /(^|[?&])ref=substack(&|$)/i.test(q);
+    } catch (e) { return false; }
+  }
+
   function hasFlag() {
     try {
       return document.cookie.split(";").some(function (c) {
@@ -111,6 +123,11 @@
     var referred = !!document.referrer;
     if (referred || returning) {
       hit("real");
+      if (fromSubstack()) {
+      hit("substack-arrivals");
+      var camp = (location.search.match(/[?&]utm_campaign=([a-z0-9-]+)/i) || [])[1];
+      hit("substack-arrivals-" + (camp ? camp.toLowerCase() : pageKey()));
+    }
       hit("real-" + pageKey());
       /* Where the visit came from. A referred visit also gets its source host
          and that host plus the landing page; a visit that counts but carries no
