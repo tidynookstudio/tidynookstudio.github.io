@@ -165,15 +165,27 @@
     setFlag();
   }
 
-  /* Amazon clicks: unchanged, one number per click and one per page. */
+  /* Amazon clicks. Each click records four things: the page and the product
+     together (the one that answers "did this block earn its place"), the page on
+     its own, the product on its own, and the running total. The richest key goes
+     first for the same reason the visit keys do - a click that opens a new tab
+     can drop the last request. */
   document.addEventListener(
     "click",
     function (ev) {
       var node = ev.target;
       var link = node && node.closest ? node.closest('a[href*="amazon."]') : null;
       if (!link) return;
+      var pg = pageKey();
+      var asin = "";
+      try {
+        var m = String(link.getAttribute("href") || "").match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+        if (m) asin = m[1].toUpperCase();
+      } catch (e) { asin = ""; }
+      if (asin) hit("amazon-click-" + pg + "-" + asin);
+      hit("amazon-click-" + pg);
+      if (asin) hit("amazon-click-" + asin);
       hit("amazon-click");
-      hit("amazon-click-" + pageKey());
     },
     true
   );
