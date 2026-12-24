@@ -62,6 +62,17 @@
     }
   }
 
+  /* The first request to the counter host pays DNS and TLS. If a tab closes
+     while that is still in flight the hit is lost, so a cheap request that moves
+     no number goes first and the counted hits ride the connection it opened. */
+  function warm() {
+    try {
+      fetch(BASE + "/", { mode: "no-cors", cache: "no-store", keepalive: true });
+    } catch (e) {
+      /* warming must never break anything */
+    }
+  }
+
   /* Arrivals from Substack: a reader who follows a link from one of our
      Substack posts lands here with utm_source=substack. Counted separately from
      ordinary page views so the publication can be judged on readers who arrived,
@@ -126,6 +137,7 @@
     var returning = hasFlag();
     var referred = !!document.referrer;
     if (referred || returning) {
+      warm();
       var src = referrerHost();
       var pg = pageKey();
       /* Order is deliberate, do not shuffle it. A tab that closes as the page
