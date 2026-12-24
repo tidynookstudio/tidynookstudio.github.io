@@ -141,9 +141,15 @@
     var direct = await get("ref-none");
     await pause(320);
     var total = await get("real");
-    var other = (total === null || direct === null) ? null : Math.max(0, total - direct - known);
+    var unlabelled = (total === null) ? null : Math.max(0, total - direct - known);
     if (direct) out.push(["Direct (no referrer)", direct]);
-    if (other) out.push(["Other referring sites", other]);
+    if (unlabelled) {
+      if (!direct && !known) {
+        out.push(["Earlier visits (no source recorded yet)", unlabelled]);
+      } else {
+        out.push(["Other referring sites", unlabelled]);
+      }
+    }
     out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
     rows.innerHTML = "";
     if (!out.length) {
