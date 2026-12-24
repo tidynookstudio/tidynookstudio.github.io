@@ -43,10 +43,10 @@
 <h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
 <p class="sub" id="substamp">Loading snapshot...</p>
 <table>
-  <thead><tr><th>Post</th><th class="n">Their views</th><th class="n">Their opens</th><th class="n">Views since last snapshot</th><th class="n">Arrived on site</th></tr></thead>
+  <thead><tr><th>Post</th><th class="n">Their views</th><th class="n">Their opens</th><th class="n">New views (ours removed)</th><th class="n">Arrived on site</th></tr></thead>
   <tbody id="subrows"><tr><td colspan="5">Loading...</td></tr></tbody>
 </table>
-<p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>Views since last snapshot</b> is that same number minus the previous snapshot. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
+<p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>New views (ours removed)</b> is that same number minus the previous snapshot, minus every open we logged in <code>/data/our-views.json</code> in that window; it never goes below zero, and when every new view in the window was ours it says so underneath. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
 
 <p class="note">Counts only real visitors: crawlers, our own checks (any URL with <code>nc=1</code>) and first loads that arrived from nowhere are skipped. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
 <p><button id="refresh" type="button">Refresh</button></p>
@@ -238,15 +238,45 @@
     var snaps = snap.snapshots;
     var latest = snaps[snaps.length - 1];
     var prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
+    var ours = null;
+    try {
+      var lr = await fetch("/data/our-views.json", { cache: "no-store" });
+      ours = await lr.json();
+    } catch (e) { ours = null; }
+    var ourOpens = (ours && ours.opens) ? ours.opens : [];
+    function ourOpensBetween(slug, fromIso, toIso) {
+      var from = fromIso ? new Date(fromIso).getTime() : 0;
+      var to = new Date(toIso).getTime();
+      var n = 0;
+      for (var i = 0; i < ourOpens.length; i++) {
+        var o = ourOpens[i];
+        if (o.slug !== slug) continue;
+        var t = new Date(o.at).getTime();
+        if (t > from && t <= to) n++;
+      }
+      return n;
+    }
     var slugs = Object.keys(latest.posts);
     var out = [];
+    var allOurs = [];
     for (var i = 0; i < slugs.length; i++) {
       var slug = slugs[i];
       var cur = latest.posts[slug];
       var before = prev && prev.posts[slug] ? prev.posts[slug].views : null;
+      var label;
+      if (before === null) {
+        label = "baseline";
+      } else {
+        var rawDelta = cur.views - before;
+        var mine = ourOpensBetween(slug, prev.at, latest.at);
+        var net = rawDelta - mine;
+        if (net < 0) net = 0;
+        if (rawDelta > 0 && net === 0) { allOurs.push(slug); }
+        label = net.toLocaleString();
+      }
       await pause(320);
       var arrived = await get("substack-arrivals-" + slug);
-      out.push([cur.title || slug, cur.views, cur.opens, before === null ? "first snapshot" : (cur.views - before), arrived]);
+      out.push([cur.title || slug, cur.views, cur.opens, label, arrived]);
     }
     rows.innerHTML = "";
     var totalArrived = await get("substack-arrivals");
@@ -270,7 +300,16 @@
       });
       rows.appendChild(tr);
     });
-    stamp.textContent = "Their numbers pulled " + fmtWhen(latest.at) + " - " + (prev ? "delta against " + fmtWhen(prev.at) : "no earlier snapshot to compare yet") + ".";
+    if (allOurs.length) {
+      var trA = document.createElement("tr");
+      var tdA = document.createElement("td");
+      tdA.colSpan = 5;
+      tdA.style.color = "#666";
+      tdA.textContent = "All views in this window were ours: " + allOurs.join(", ") + ".";
+      trA.appendChild(tdA);
+      rows.appendChild(trA);
+    }
+    stamp.textContent = "Their numbers pulled " + fmtWhen(latest.at) + " - " + (prev ? "delta against " + fmtWhen(prev.at) : "no earlier snapshot to compare yet") + ". Our own opens are logged before we open a post.";
   }
 
   document.getElementById("refresh").addEventListener("click", load);
