@@ -95,22 +95,7 @@
     var out = PAGES.map(function (p, i) { return [p[1], pageVals[i]]; });
 
     out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
-    var totalArrived = await get("substack-arrivals");
     rows.innerHTML = "";
-    var trT = document.createElement("tr");
-    var tdT1 = document.createElement("td");
-    tdT1.innerHTML = "<b>Arrived on site from Substack, all posts</b>";
-    var tdT2 = document.createElement("td");
-    tdT2.className = "n";
-    tdT2.innerHTML = "<b>" + (totalArrived === null ? "?" : totalArrived.toLocaleString()) + "</b>";
-    var tdT3 = document.createElement("td");
-    tdT3.className = "n"; tdT3.textContent = "-";
-    var tdT4 = document.createElement("td");
-    tdT4.className = "n"; tdT4.textContent = "-";
-    var tdT5 = document.createElement("td");
-    tdT5.className = "n"; tdT5.textContent = "-";
-    trT.appendChild(tdT1); trT.appendChild(tdT2); trT.appendChild(tdT3); trT.appendChild(tdT4); trT.appendChild(tdT5);
-    rows.appendChild(trT);
     out.forEach(function (row) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
@@ -226,6 +211,17 @@
       out.push([cur.title || slug, cur.views, cur.opens, before === null ? "first snapshot" : (cur.views - before), arrived]);
     }
     rows.innerHTML = "";
+    var totalArrived = await get("substack-arrivals");
+    var trT = document.createElement("tr");
+    var c1 = document.createElement("td");
+    c1.innerHTML = "<b>Arrived on site from Substack, all posts</b>";
+    var c2 = document.createElement("td");
+    c2.className = "n"; c2.innerHTML = "<b>" + (totalArrived === null ? "?" : totalArrived.toLocaleString()) + "</b>";
+    var c3 = document.createElement("td"); c3.className = "n"; c3.textContent = "-";
+    var c4 = document.createElement("td"); c4.className = "n"; c4.textContent = "-";
+    var c5 = document.createElement("td"); c5.className = "n"; c5.textContent = "-";
+    trT.appendChild(c1); trT.appendChild(c2); trT.appendChild(c3); trT.appendChild(c4); trT.appendChild(c5);
+    rows.appendChild(trT);
     out.forEach(function (row) {
       var tr = document.createElement("tr");
       row.forEach(function (val, idx) {
