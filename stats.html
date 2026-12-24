@@ -275,7 +275,7 @@
         label = net.toLocaleString();
       }
       await pause(320);
-      var arrived = await get("substack-arrivals-" + slug);
+      var arrived = await get("substack-arrivals-" + slug); if (arrived === null) arrived = 0;
       out.push([cur.title || slug, cur.views, cur.opens, label, arrived]);
     }
     rows.innerHTML = "";
