@@ -126,22 +126,28 @@
     var returning = hasFlag();
     var referred = !!document.referrer;
     if (referred || returning) {
+      var src = referrerHost();
+      var pg = pageKey();
+      /* Order is deliberate, do not shuffle it. A tab that closes as the page
+         loads can drop the last keepalive request, so the key that carries the
+         landing page and the source goes first, and the aggregates that can be
+         rebuilt from the other keys go last. A normal visit sends all of them. */
+      if (src) {
+        hit("ref-" + src + "-" + pg);
+      } else {
+        hit("real-" + pg);
+      }
       hit("real");
       if (fromSubstack()) {
-      hit("substack-arrivals");
-      var camp = (location.search.match(/[?&]utm_campaign=([a-z0-9-]+)/i) || [])[1];
-      hit("substack-arrivals-" + (camp ? camp.toLowerCase() : pageKey()));
-    }
-      hit("real-" + pageKey());
-      /* Where the visit came from. A referred visit also gets its source host
-         and that host plus the landing page; a visit that counts but carries no
-         referrer goes into ref-none, which is the direct row on the stats page. */
-      var src = referrerHost();
-      if (src === "") {
-        hit("ref-none");
-      } else if (src) {
+        hit("substack-arrivals");
+        var camp = (location.search.match(/[?&]utm_campaign=([a-z0-9-]+)/i) || [])[1];
+        hit("substack-arrivals-" + (camp ? camp.toLowerCase() : pg));
+      }
+      if (src) {
+        hit("real-" + pg);
         hit("ref-" + src);
-        hit("ref-" + src + "-" + pageKey());
+      } else {
+        hit("ref-none");
       }
     }
     setFlag();
