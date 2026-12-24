@@ -165,6 +165,17 @@
     setFlag();
   }
 
+  /* Keys are capped at 64 characters by the counter service, so the page+product
+     key uses a short hash of the page rather than the page name itself. */
+  function shortHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(36);
+  }
+
   /* Amazon clicks. Each click records four things: the page and the product
      together (the one that answers "did this block earn its place"), the page on
      its own, the product on its own, and the running total. The richest key goes
@@ -176,18 +187,17 @@
       var node = ev.target;
       var link = node && node.closest ? node.closest('a[href*="amazon."]') : null;
       if (!link) return;
-      warm();
       var pg = pageKey();
       var asin = "";
       try {
         var m = String(link.getAttribute("href") || "").match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
         if (m) asin = m[1].toUpperCase();
       } catch (e) { asin = ""; }
-      if (asin) hit("amazon-click-" + pg + "-" + asin);
       hit("amazon-click-" + pg);
-      if (asin) hit("amazon-click-" + asin);
+      if (asin) hit("ac-" + shortHash(pg) + "-" + asin);
       hit("amazon-click");
     },
     true
   );
 })();
+
