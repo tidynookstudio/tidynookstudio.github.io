@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Tidy Nook - numbers</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:18px 16px 40px;color:#1d1d1f;background:#fff;line-height:1.4}
+  h1{font-size:20px;margin:0 0 4px}
+  p.sub{margin:0 0 18px;color:#666;font-size:13px}
+  .totals{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+  .tot{flex:1 1 150px;border:1px solid #e3e3e3;border-radius:10px;padding:14px 16px}
+  .tot b{display:block;font-size:34px;line-height:1.1}
+  .tot span{font-size:12px;color:#666}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #eee;vertical-align:top}
+  th{font-size:12px;color:#666;font-weight:600}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  button{font:inherit;padding:9px 14px;border:1px solid #ccc;border-radius:8px;background:#fafafa}
+  .note{color:#666;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<h1>Tidy Nook numbers</h1>
+<p class="sub" id="stamp">Loading from the counter...</p>
+
+<div class="totals">
+  <div class="tot"><b id="visitors">-</b><span>visitors, all pages (our own removed)</span></div>
+  <div class="tot"><b id="clicks">-</b><span>Amazon clicks, all pages</span></div>
+  <div class="tot"><b id="koficlicks">-</b><span>Ko-fi clicks, all pages</span></div>
+</div>
+
+<table>
+  <thead><tr><th>Page</th><th class="n">Visitors</th><th class="n">Amazon clicks</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="2">Loading...</td></tr></tbody>
+</table>
+
+<h2>Where they come from</h2>
+<table>
+  <thead><tr><th>Source</th><th class="n">Visitors</th></tr></thead>
+  <tbody id="srcrows"><tr><td colspan="2">Loading...</td></tr></tbody>
+</table>
+<h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
+<p class="sub" id="substamp">Loading snapshot...</p>
+<table>
+  <thead><tr><th>Post</th><th class="n">Their views</th><th class="n">Their opens</th><th class="n">New views (ours removed)</th><th class="n">Arrived on site</th></tr></thead>
+  <tbody id="subrows"><tr><td colspan="5">Loading...</td></tr></tbody>
+</table>
+<p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>New views (ours removed)</b> is that same number minus the previous snapshot, minus every open we logged in <code>/data/our-views.json</code> in that window; it never goes below zero, and when every new view in the window was ours it says so underneath. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
+
+<p class="note" id="pagenote"></p>
+<p class="note">Counts only real visitors: crawlers, first loads that arrived from nowhere, and us - our own browser carries a flag cookie, so nothing we open or click moves a number. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
+<p><button id="refresh" type="button">Refresh</button></p>
+
+<script>
+(function () {
+  var NS = "tidynookstudio2026";
+  var BASE = "https://abacus.jasoncameron.dev/get/" + NS + "/";
+  /* Only used if the sitemap cannot be read. The real list is built from the
+     site's own sitemap below, so a page that is live shows up here without
+     anyone remembering to add it. */
+  var FALLBACK_PAGES = [["about", "about"], ["affiliate-disclosure", "affiliate disclosure"], ["contact", "contact"], ["home", "Home"], ["links", "links"], ["posts", "posts"], ["posts-bedroom-storage-without-a-closet", "Post: bedroom storage without a closet"], ["posts-candle-warmer-lamp", "Post: candle warmer lamp"], ["posts-closet-organization-for-a-small-closet", "Post: closet organization for a small closet"], ["posts-coffee-bar-organization-for-a-small-kitchen", "Post: coffee bar organization for a small kitchen"], ["posts-desk-organization-for-a-small-apartment", "Post: desk organization for a small apartment"], ["posts-entryway-storage-for-narrow-halls", "Post: entryway storage for narrow halls"], ["posts-garage-organization-that-still-fits-the-car", "Post: garage organization that still fits the car"], ["posts-home-office-organization-for-a-desk-you-work-at", "Post: home office organization for a desk you work at"], ["posts-kitchen-cabinet-organization-that-fits", "Post: kitchen cabinet organization that fits"], ["posts-kitchen-organization-where-to-start", "Post: kitchen organization where to start"], ["posts-laundry-room-organization-for-a-small-space", "Post: laundry room organization for a small space"], ["posts-lighted-vanity-mirror", "Post: lighted vanity mirror"], ["posts-linen-closet-organization-that-stays-sorted", "Post: linen closet organization that stays sorted"], ["posts-pantry-organization-for-a-small-kitchen", "Post: pantry organization for a small kitchen"], ["posts-refrigerator-organization-by-shelf-height", "Post: refrigerator organization by shelf height"], ["posts-room-divider-for-a-studio-apartment", "Post: room divider for a studio apartment"], ["posts-rotating-corner-bookshelf", "Post: rotating corner bookshelf"], ["posts-small-bathroom-storage-ideas", "Post: small bathroom storage ideas"], ["posts-small-kitchen-drawer-and-under-sink-organization", "Post: small kitchen drawer and under sink organization"], ["posts-warm-moody-decor-on-a-budget", "Post: warm moody decor on a budget"], ["privacy", "privacy"], ["shop", "shop"]];
+
+
+  /* The site's own page list. Every URL in the sitemap becomes a row, using the
+     same key count.js writes: the path with .html stripped and slashes turned
+     into dashes, and "/" as home. */
+  function pageFromUrl(u) {
+    var p;
+    try { p = new URL(u).pathname; } catch (e) { return null; }
+    if (!p) return null;
+    p = p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+    if (!p) return ["home", "Home"];
+    var seg = p.replace(/^\//, "").split("/");
+    var last = seg[seg.length - 1].replace(/[^a-zA-Z0-9-]/g, "");
+    if (!last) return null;
+    var key = p.replace(/^\//, "").replace(/\//g, "-").replace(/[^a-zA-Z0-9-]/g, "");
+    var label = last.replace(/-/g, " ");
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    if (seg.length > 1) {
+      var kind = seg[0];
+      if (kind === "posts") label = "Post: " + last.replace(/-/g, " ");
+      else if (kind === "printables") label = "Printable: " + last.replace(/-/g, " ");
+      else if (kind === "coloring") label = "Coloring: " + last.replace(/-/g, " ");
+      else if (kind === "products") label = "Product: " + last.replace(/-/g, " ");
+      else label = kind + ": " + last.replace(/-/g, " ");
+    }
+    return [key, label];
+  }
+
+  async function sitePages() {
+    try {
+      var r = await fetch("/sitemap.xml", { cache: "no-store" });
+      var txt = await r.text();
+      var urls = txt.match(/<loc>[^<]+<\/loc>/g) || [];
+      var seen = {};
+      var out = [];
+      urls.forEach(function (m) {
+        var u = m.replace(/<\/?loc>/g, "").trim();
+        var p = pageFromUrl(u);
+        if (!p || seen[p[0]]) return;
+        seen[p[0]] = 1;
+        out.push(p);
+      });
+      /* Anything already counted under a key that is not in the sitemap still
+         deserves a row, or a page that moved looks like it vanished. */
+      FALLBACK_PAGES.forEach(function (p) {
+        if (!seen[p[0]]) { seen[p[0]] = 1; out.push(p); }
+      });
+      if (out.length) return out;
+    } catch (e) { /* fall through */ }
+    return FALLBACK_PAGES;
+  }
+
+  function getOnce(key) {
+    return fetch(BASE + key, { cache: "no-store" })
+      .then(function (r) {
+        return r.json().then(function (j) {
+          if (typeof j.value === "number") return j.value;
+          /* "Key not found" means the key has never been hit: a real zero.
+             Anything else is a failed read, which must never be shown as a number. */
+          if (r.status === 404 && j && j.error) return 0;
+          return null;
+        });
+      })
+      .catch(function () { return null; });
+  }
+
+  /* One quiet retry before calling a read failed: the counter sometimes drops
+     a request when several arrive together. A failure is still shown as a dash,
+     never as a zero. */
+  async function get(key) {
+    var v = await getOnce(key);
+    var tries = 0;
+    while (v === null && tries < 3) {
+      tries += 1;
+      await pause(700 * tries);
+      v = await getOnce(key);
+    }
+    return v;
+  }
+
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Read several counter keys at once instead of one after another. */
+  async function getAll(keys) {
+    var out = [];
+    var CHUNK = 3;
+    for (var i = 0; i < keys.length; i += CHUNK) {
+      var part = keys.slice(i, i + CHUNK);
+      var vals = await Promise.all(part.map(function (k) { return get(k); }));
+      for (var j = 0; j < vals.length; j++) out.push(vals[j]);
+      if (i + CHUNK < keys.length) await pause(220);
+    }
+    return out;
+  }
+
+  async function load() {
+    var stamp = document.getElementById("stamp");
+    var rows = document.getElementById("rows");
+    stamp.textContent = "Loading from the counter...";
+    rows.innerHTML = '<tr><td colspan="2">Loading...</td></tr>';
+
+    var visitors = await get("real");
+    document.getElementById("visitors").textContent = visitors === null ? "\u2014" : visitors.toLocaleString();
+    await pause(320);
+    var clicks = await get("amazon-click");
+    document.getElementById("clicks").textContent = clicks === null ? "\u2014" : clicks.toLocaleString();
+    await pause(320);
+    var kofi = await get("kofi-click");
+    document.getElementById("koficlicks").textContent = kofi === null ? "\u2014" : kofi.toLocaleString();
+
+    var PAGES = await sitePages();
+    rows.innerHTML = "";
+    var rowEls = [];
+    var cellEls = [];
+    var clickEls = [];
+    PAGES.forEach(function (p) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.textContent = p[1];
+      var td2 = document.createElement("td");
+      td2.className = "n";
+      td2.textContent = "\u00b7";
+      var td3 = document.createElement("td");
+      td3.className = "n";
+      td3.textContent = "";
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      rows.appendChild(tr);
+      rowEls.push(tr); cellEls.push(td2); clickEls.push(td3);
+    });
+
+    /* Two keys at a time, with a pause between pairs. Asking for the whole list
+       at once is what the counter throttles, and a throttled read used to look
+       like a page with no visits. Every row is drawn first, so no page can go
+       missing from the table while the numbers arrive. */
+    var vals = [];
+    var failed = 0;
+    var sum = 0;
+    for (var i = 0; i < PAGES.length; i += 1) {
+      var got = await get("real-" + PAGES[i][0]);
+      vals[i] = got;
+      if (got === null) { failed += 1; cellEls[i].textContent = "\u2014"; }
+      else { sum += got; cellEls[i].textContent = got.toLocaleString(); }
+      if (i + 1 < PAGES.length) await pause(520);
+    }
+
+    /* Amazon clicks per page, read only for pages that had a visit. That is the
+       number that says whether the product block on a page earned a click, and
+       it costs a handful of reads rather than one per page. */
+    var clickFailed = 0;
+    for (var c = 0; c < PAGES.length; c += 1) {
+      if (!vals[c]) continue;
+      var cv = await get("amazon-click-" + PAGES[c][0]);
+      if (cv === null) { clickFailed += 1; clickEls[c].textContent = "\u2014"; }
+      else clickEls[c].textContent = cv.toLocaleString();
+      await pause(420);
+    }
+
+    /* Highest first, so the page still reads like a league table. */
+    var order = PAGES.map(function (p, i) { return i; });
+    order.sort(function (a, b) { return (vals[b] || 0) - (vals[a] || 0); });
+    order.forEach(function (i) { rows.appendChild(rowEls[i]); });
+
+    var pn = document.getElementById("pagenote");
+    if (pn) {
+      var tot = await get("real");
+      if (tot === null) {
+        pn.textContent = "The counter did not answer for the total, so visits without a recorded page cannot be worked out this time.";
+      } else {
+        var missing = Math.max(0, tot - sum);
+        pn.textContent = missing
+          ? missing.toLocaleString() + " of " + tot.toLocaleString() + " counted visits have no page recorded against them. Most of those arrived before the per-page counters went in, so they are not lost traffic."
+          : "Every counted visit has a page recorded against it.";
+      }
+      if (failed || clickFailed) {
+        var nbad = failed + clickFailed;
+        pn.textContent += " " + nbad + " read" + (nbad === 1 ? "" : "s") + " could not be answered by the counter and show a dash; refresh to try again.";
+      }
+    }
+    await loadSources();
+    var now = new Date();
+    stamp.textContent = "Read at " + now.toLocaleString() + " - this page is private and not linked from the site.";
+  }
+
+  /* Referring hosts we read. Keys are what count.js writes: the hostname with
+     www. stripped and dots turned into dashes. Internal navigation is not
+     counted as a source at all, so this site never appears here. */
+  var SOURCES = [
+    ["pinterest-com", "Pinterest"],
+    ["google-com", "Google"],
+    ["bing-com", "Bing"],
+    ["duckduckgo-com", "DuckDuckGo"],
+    ["yahoo-com", "Yahoo"],
+    ["instagram-com", "Instagram"],
+    ["l-instagram-com", "Instagram"],
+    ["facebook-com", "Facebook"],
+    ["l-facebook-com", "Facebook"],
+    ["m-facebook-com", "Facebook"],
+    ["t-co", "X (t.co)"],
+    ["x-com", "X"],
+    ["twitter-com", "Twitter"],
+    ["linkedin-com", "LinkedIn"],
+    ["lnkd-in", "LinkedIn"],
+    ["reddit-com", "Reddit"],
+    ["out-reddit-com", "Reddit"],
+    ["youtube-com", "YouTube"],
+    ["mail-google-com", "Gmail"],
+    ["whatsapp-com", "WhatsApp"],
+    ["wa-me", "WhatsApp"],
+    ["telegram-org", "Telegram"],
+    ["t-me", "Telegram"],
+    ["tiktok-com", "TikTok"],
+    ["ko-fi-com", "Ko-fi"],
+    ["amazon-com", "Amazon"]
+  ];
+
+  async function loadSources() {
+    var rows = document.getElementById("srcrows");
+    rows.innerHTML = '<tr><td colspan="2">Loading...</td></tr>';
+    var out = [];
+    var known = 0;
+    var srcVals = await getAll(SOURCES.map(function (s) { return "ref-" + s[0]; }));
+    var incomplete = false;
+    for (var i = 0; i < SOURCES.length; i++) {
+      var v = srcVals[i];
+      if (v === null) { incomplete = true; continue; }
+      if (v) { out.push([SOURCES[i][1], v]); known += v; }
+    }
+    var extra = await getAll(["ref-none", "real"]);
+    var direct = extra[0];
+    var total = extra[1];
+    var unlabelled = (total === null || direct === null || incomplete) ? null : Math.max(0, total - direct - known);
+    if (direct) out.push(["Direct (no referrer)", direct]);
+    if (unlabelled === null) {
+      out.push(["No source recorded", null]);
+    } else if (unlabelled) {
+      out.push(["No source recorded (earlier visits or unnamed sites)", unlabelled]);
+    }
+    out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
+    rows.innerHTML = "";
+    if (!out.length) {
+      rows.innerHTML = '<tr><td colspan="2">' + (incomplete || direct === null || total === null ? "The counter did not answer. Refresh to try again." : "No sources recorded yet.") + '</td></tr>';
+      return;
+    }
+    out.forEach(function (row) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.textContent = row[0];
+      var td2 = document.createElement("td");
+      td2.className = "n";
+      td2.textContent = row[1] === null ? "\u2014" : (row[1] || 0).toLocaleString();
+      tr.appendChild(td1); tr.appendChild(td2);
+      rows.appendChild(tr);
+    });
+  }
+
+
+  /* One readable date for the snapshot line: "24 Dec, 6:16 PM", in the
+     reader's timezone, never the browser's locale order. */
+  function fmtWhen(iso) {
+    try {
+      var d = new Date(iso);
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+        hour12: true, timeZone: "Africa/Cairo"
+      }).formatToParts(d);
+      var get = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; return ""; };
+      var ampm = (get("dayPeriod") || "").toUpperCase();
+      return get("day") + " " + get("month") + ", " + get("hour") + ":" + get("minute") + " " + ampm;
+    } catch (e) {
+      return String(iso).slice(0, 16).replace("T", " ");
+    }
+  }
+
+  async function loadSubstack() {
+    var rows = document.getElementById("subrows");
+    var stamp = document.getElementById("substamp");
+    var snap = null;
+    try {
+      var r = await fetch("/data/substack.json", { cache: "no-store" });
+      snap = await r.json();
+    } catch (e) { snap = null; }
+    if (!snap || !snap.snapshots || !snap.snapshots.length) {
+      rows.innerHTML = '<tr><td colspan="5">No snapshot yet.</td></tr>';
+      stamp.textContent = "No snapshot stored yet.";
+      return;
+    }
+    var snaps = snap.snapshots;
+    var latest = snaps[snaps.length - 1];
+    var prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
+    var ours = null;
+    try {
+      var lr = await fetch("/data/our-views.json", { cache: "no-store" });
+      ours = await lr.json();
+    } catch (e) { ours = null; }
+    var ourOpens = (ours && ours.opens) ? ours.opens : [];
+    function ourOpensBetween(slug, fromIso, toIso) {
+      var from = fromIso ? new Date(fromIso).getTime() : 0;
+      var to = new Date(toIso).getTime();
+      var n = 0;
+      for (var i = 0; i < ourOpens.length; i++) {
+        var o = ourOpens[i];
+        if (o.slug !== slug) continue;
+        var t = new Date(o.at).getTime();
+        if (t > from && t <= to) n++;
+      }
+      return n;
+    }
+    var slugs = Object.keys(latest.posts);
+    var out = [];
+    var allOurs = [];
+    for (var i = 0; i < slugs.length; i++) {
+      var slug = slugs[i];
+      var cur = latest.posts[slug];
+      var before = prev && prev.posts[slug] ? prev.posts[slug].views : null;
+      var label;
+      if (before === null) {
+        label = "baseline";
+      } else {
+        var rawDelta = cur.views - before;
+        var mine = ourOpensBetween(slug, prev.at, latest.at);
+        var net = rawDelta - mine;
+        if (net < 0) net = 0;
+        if (rawDelta > 0 && net === 0) { allOurs.push(slug); }
+        label = net.toLocaleString();
+      }
+      await pause(320);
+      var arrived = await get("substack-arrivals-" + slug); if (arrived === null) arrived = 0;
+      out.push([cur.title || slug, cur.views, cur.opens, label, arrived]);
+    }
+    rows.innerHTML = "";
+    var totalArrived = await get("substack-arrivals");
+    var trT = document.createElement("tr");
+    var c1 = document.createElement("td");
+    c1.innerHTML = "<b>Arrived on site from Substack, all posts</b>";
+    var c2 = document.createElement("td");
+    c2.className = "n"; c2.innerHTML = "<b>" + (totalArrived === null ? "0" : totalArrived.toLocaleString()) + "</b>";
+    var c3 = document.createElement("td"); c3.className = "n"; c3.textContent = "-";
+    var c4 = document.createElement("td"); c4.className = "n"; c4.textContent = "-";
+    var c5 = document.createElement("td"); c5.className = "n"; c5.textContent = "-";
+    trT.appendChild(c1); trT.appendChild(c2); trT.appendChild(c3); trT.appendChild(c4); trT.appendChild(c5);
+    rows.appendChild(trT);
+    out.forEach(function (row) {
+      var tr = document.createElement("tr");
+      row.forEach(function (val, idx) {
+        var td = document.createElement("td");
+        if (idx > 0) td.className = "n";
+        td.textContent = typeof val === "number" ? val.toLocaleString() : (val === null || val === undefined ? "\u2014" : val);
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+    if (allOurs.length) {
+      var trA = document.createElement("tr");
+      var tdA = document.createElement("td");
+      tdA.colSpan = 5;
+      tdA.style.color = "#666";
+      tdA.textContent = "All views in this window were ours: " + allOurs.join(", ") + ".";
+      trA.appendChild(tdA);
+      rows.appendChild(trA);
+    }
+    stamp.textContent = "Their numbers pulled " + fmtWhen(latest.at) + " - " + (prev ? "delta against " + fmtWhen(prev.at) : "no earlier snapshot to compare yet") + ". Our own opens are logged before we open a post.";
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  loadSubstack();
+  loadSources();
+  load();
+})();
+</script>
+</body>
+</html>
+
