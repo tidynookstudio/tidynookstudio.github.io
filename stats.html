@@ -59,6 +59,18 @@
 
   function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  /* Read several counter keys at once instead of one after another. */
+  async function getAll(keys) {
+    var out = [];
+    var CHUNK = 6;
+    for (var i = 0; i < keys.length; i += CHUNK) {
+      var part = keys.slice(i, i + CHUNK);
+      var vals = await Promise.all(part.map(function (k) { return get(k); }));
+      for (var j = 0; j < vals.length; j++) out.push(vals[j]);
+    }
+    return out;
+  }
+
   async function load() {
     var stamp = document.getElementById("stamp");
     var rows = document.getElementById("rows");
@@ -71,12 +83,8 @@
     var clicks = await get("amazon-click");
     document.getElementById("clicks").textContent = clicks === null ? "?" : clicks.toLocaleString();
 
-    var out = [];
-    for (var i = 0; i < PAGES.length; i++) {
-      await pause(320);
-      var v = await get("real-" + PAGES[i][0]);
-      out.push([PAGES[i][1], v]);
-    }
+    var pageVals = await getAll(PAGES.map(function (p) { return "real-" + p[0]; }));
+    var out = PAGES.map(function (p, i) { return [p[1], pageVals[i]]; });
 
     out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
     rows.innerHTML = "";
@@ -132,15 +140,14 @@
     rows.innerHTML = '<tr><td colspan="2">Loading...</td></tr>';
     var out = [];
     var known = 0;
+    var srcVals = await getAll(SOURCES.map(function (s) { return "ref-" + s[0]; }));
     for (var i = 0; i < SOURCES.length; i++) {
-      await pause(320);
-      var v = await get("ref-" + SOURCES[i][0]);
+      var v = srcVals[i];
       if (v) { out.push([SOURCES[i][1], v]); known += v; }
     }
-    await pause(320);
-    var direct = await get("ref-none");
-    await pause(320);
-    var total = await get("real");
+    var extra = await getAll(["ref-none", "real"]);
+    var direct = extra[0];
+    var total = extra[1];
     var unlabelled = (total === null) ? null : Math.max(0, total - direct - known);
     if (direct) out.push(["Direct (no referrer)", direct]);
     if (unlabelled) {
