@@ -10,6 +10,32 @@
   var FLAG = "tn_v";
   var FLAG_MAX_AGE = 31536000; /* one year */
 
+  /* Shop route: puts the Ko-fi shop link in the header nav and the footer
+     on every page, so a reader can always reach the shop. Runs before the
+     verification guard below so it also appears on nc=1 loads. */
+  function shopRoute() {
+    try {
+      var url = "https://ko-fi.com/coloringclub/shop";
+      var nav = document.querySelector(".site-nav ul");
+      if (nav && !nav.querySelector('a[href^="https://ko-fi.com"]')) {
+        var li = document.createElement("li");
+        li.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener">Ko-fi shop</a>';
+        nav.appendChild(li);
+      }
+      var social = document.querySelector(".footer-social");
+      if (social && !social.querySelector('a[href^="https://ko-fi.com"]')) {
+        var a = document.createElement("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "Ko-fi shop";
+        social.appendChild(document.createTextNode(" \u00b7 "));
+        social.appendChild(a);
+      }
+    } catch (e) { /* a shop link must never break the page */ }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", shopRoute);
+  } else { shopRoute(); }
+
   /* Verification loads: any URL carrying nc=1 must not move any number. */
   if (/(^|[?&])nc=1(&|$)/.test(location.search)) return;
 
