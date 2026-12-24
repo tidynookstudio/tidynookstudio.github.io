@@ -31,7 +31,7 @@
 </div>
 
 <table>
-  <thead><tr><th>Page</th><th class="n">Visitors</th></tr></thead>
+  <thead><tr><th>Page</th><th class="n">Visitors</th><th class="n">Amazon clicks</th></tr></thead>
   <tbody id="rows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
 
@@ -132,9 +132,9 @@
   async function get(key) {
     var v = await getOnce(key);
     var tries = 0;
-    while (v === null && tries < 2) {
+    while (v === null && tries < 3) {
       tries += 1;
-      await pause(600 * tries);
+      await pause(700 * tries);
       v = await getOnce(key);
     }
     return v;
@@ -171,6 +171,7 @@
     rows.innerHTML = "";
     var rowEls = [];
     var cellEls = [];
+    var clickEls = [];
     PAGES.forEach(function (p) {
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
@@ -178,9 +179,12 @@
       var td2 = document.createElement("td");
       td2.className = "n";
       td2.textContent = "\u00b7";
-      tr.appendChild(td1); tr.appendChild(td2);
+      var td3 = document.createElement("td");
+      td3.className = "n";
+      td3.textContent = "";
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
       rows.appendChild(tr);
-      rowEls.push(tr); cellEls.push(td2);
+      rowEls.push(tr); cellEls.push(td2); clickEls.push(td3);
     });
 
     /* Two keys at a time, with a pause between pairs. Asking for the whole list
@@ -190,16 +194,24 @@
     var vals = [];
     var failed = 0;
     var sum = 0;
-    for (var i = 0; i < PAGES.length; i += 2) {
-      var part = PAGES.slice(i, i + 2);
-      var got = await Promise.all(part.map(function (p) { return get("real-" + p[0]); }));
-      for (var k = 0; k < got.length; k++) {
-        var idx = i + k;
-        vals[idx] = got[k];
-        if (got[k] === null) { failed += 1; cellEls[idx].textContent = "\u2014"; }
-        else { sum += got[k]; cellEls[idx].textContent = got[k].toLocaleString(); }
-      }
-      if (i + 2 < PAGES.length) await pause(320);
+    for (var i = 0; i < PAGES.length; i += 1) {
+      var got = await get("real-" + PAGES[i][0]);
+      vals[i] = got;
+      if (got === null) { failed += 1; cellEls[i].textContent = "\u2014"; }
+      else { sum += got; cellEls[i].textContent = got.toLocaleString(); }
+      if (i + 1 < PAGES.length) await pause(520);
+    }
+
+    /* Amazon clicks per page, read only for pages that had a visit. That is the
+       number that says whether the product block on a page earned a click, and
+       it costs a handful of reads rather than one per page. */
+    var clickFailed = 0;
+    for (var c = 0; c < PAGES.length; c += 1) {
+      if (!vals[c]) continue;
+      var cv = await get("amazon-click-" + PAGES[c][0]);
+      if (cv === null) { clickFailed += 1; clickEls[c].textContent = "\u2014"; }
+      else clickEls[c].textContent = cv.toLocaleString();
+      await pause(420);
     }
 
     /* Highest first, so the page still reads like a league table. */
@@ -218,8 +230,9 @@
           ? missing.toLocaleString() + " of " + tot.toLocaleString() + " counted visits have no page recorded against them. Most of those arrived before the per-page counters went in, so they are not lost traffic."
           : "Every counted visit has a page recorded against it.";
       }
-      if (failed) {
-        pn.textContent += " " + failed + " page" + (failed === 1 ? "" : "s") + " could not be read from the counter and show a dash; refresh to try again.";
+      if (failed || clickFailed) {
+        var nbad = failed + clickFailed;
+        pn.textContent += " " + nbad + " read" + (nbad === 1 ? "" : "s") + " could not be answered by the counter and show a dash; refresh to try again.";
       }
     }
     await loadSources();
