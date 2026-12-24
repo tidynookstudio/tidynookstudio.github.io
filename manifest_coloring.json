@@ -1,0 +1,14 @@
+[
+ {
+  "batch": 1,
+  "dir": "coloring",
+  "files": [
+   "cozy-critters.html",
+   "dinosaur-activity-pack.html",
+   "dinosaur-coloring-book.html",
+   "kids-activity-mega-bundle.html"
+  ],
+  "js": "/tmp/nav/b01.js",
+  "bytes": 52713
+ }
+]

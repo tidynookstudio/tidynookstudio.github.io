@@ -1,0 +1,28 @@
+[
+ {
+  "batch": 1,
+  "dir": ".",
+  "files": [
+   "about.html",
+   "affiliate-disclosure.html",
+   "calm-home-cleaning-schedule.html",
+   "contact.html",
+   "index.html",
+   "mkbatch.py",
+   "posts.html",
+   "privacy.html"
+  ],
+  "js": "/tmp/nav/b01.js",
+  "bytes": 140655
+ },
+ {
+  "batch": 2,
+  "dir": ".",
+  "files": [
+   "shop.html",
+   "small-kitchen-organization.html"
+  ],
+  "js": "/tmp/nav/b02.js",
+  "bytes": 109046
+ }
+]

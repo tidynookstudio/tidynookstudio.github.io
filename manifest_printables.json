@@ -1,0 +1,14 @@
+[
+ {
+  "batch": 1,
+  "dir": "printables",
+  "files": [
+   "cleaning-checklist.html",
+   "coloring-pages.html",
+   "grocery-list.html",
+   "pantry-inventory.html"
+  ],
+  "js": "/tmp/nav/b01.js",
+  "bytes": 67396
+ }
+]
