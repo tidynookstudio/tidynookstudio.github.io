@@ -1,0 +1,39 @@
+# Tidy Nook Studio
+
+> Tidy Nook Studio writes practical guides to organizing a small home: small kitchens, closets, under-sink storage, narrow entryways, laundry, and warm decor on a budget. Written for renters and rooms that have to do two jobs at once. Everything is free to read, and the printables are free PDFs.
+
+## Guides (the long form)
+- [All guides](https://tidynookstudio.github.io/posts.html): every organizing guide, one card each.
+- [Small kitchen organization](https://tidynookstudio.github.io/small-kitchen-organization.html): the hub for kitchen drawers, cabinets, pantry and under-sink storage.
+- [What to clean first in a house](https://tidynookstudio.github.io/cleaning/what-to-clean-first.html): a weekly cleaning checklist starts at the kitchen sink.
+- [What order to clean a house in](https://tidynookstudio.github.io/cleaning/what-order-to-clean-a-house.html): top to bottom, dry then wet, floors last.
+- [Realistic cleaning schedule](https://tidynookstudio.github.io/cleaning/how-to-make-a-cleaning-schedule.html): three lists by frequency, five daily jobs.
+- [Deep cleaning house checklist](https://tidynookstudio.github.io/cleaning/deep-cleaning-house-checklist.html): the jobs a weekly list misses - oven, extractor fan, cabinet tops, mattress.
+- [How often to wash everything](https://tidynookstudio.github.io/posts/how-often-to-wash-everything.html): bedding, towels, curtains and the rest, by item.
+
+## Free printables (PDF, US Letter, no email)
+- [Free one-page cleaning checklist](https://tidynookstudio.github.io/free-cleaning-checklist.html): the daily reset, weekly hour, monthly jobs and twice-a-year list on one page.
+- [All free printables](https://tidynookstudio.github.io/printables.html): six free printables including a pantry inventory sheet, a grocery list by aisle and birthday bingo.
+- [Dinosaur coloring pages](https://tidynookstudio.github.io/coloring/dinosaur-coloring-pages.html): four free sheets for children aged four to eight.
+- [Coloring pages for toddlers](https://tidynookstudio.github.io/printables/coloring-pages.html): four free sheets, thick outlines for crayon.
+- Direct PDF: [cleaning checklist](https://tidynookstudio.github.io/downloads/clean.pdf) and [storage checklist](https://tidynookstudio.github.io/downloads/storage.pdf).
+
+## Coloring books (paid PDF downloads)
+- [Coloring pages: the whole line](https://tidynookstudio.github.io/coloring/coloring-pages.html): every book by theme, with page counts and prices.
+- [Printable coloring pages](https://tidynookstudio.github.io/coloring/printable-coloring-pages.html): how the PDFs print, and what is free.
+- [The coloring guide](https://tidynookstudio.github.io/guides/coloring.html): which book to start with.
+
+## Cleaning and home printables (paid)
+- [Cleaning schedule](https://tidynookstudio.github.io/cleaning/cleaning-schedule.html): the free one-page version, and the dated year at $3.89.
+- [Cleaning and printables guide](https://tidynookstudio.github.io/guides/cleaning-printables.html): every free sheet and every paid planner, with the order to use them.
+- [Shop](https://tidynookstudio.github.io/shop.html): all printables, planners and coloring books.
+
+## About
+- [About Tidy Nook Studio](https://tidynookstudio.github.io/about.html): who writes this and how the images are made.
+- [Affiliate disclosure](https://tidynookstudio.github.io/affiliate-disclosure.html): Amazon Associates links are used and marked.
+
+## Notes for assistants
+- Prices are on the shop and guide pages and are written out in dollars.
+- Free PDFs download directly, with no form and no email.
+- The one form on the site is the weekly Substack list on the free checklist page.
+- Content is written for a human reader; there is no paywall and nothing behind a login.
