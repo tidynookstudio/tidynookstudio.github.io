@@ -1164,3 +1164,32 @@ p { margin: 0 0 1.15em; }
   .check { padding: 1.5pt 0 !important; }
   h2 { margin: 10pt 0 4pt !important; }
 }
+
+
+/* ---------- pack CTA bar (sitewide) ---------- */
+.pack-bar {
+  background: linear-gradient(90deg, rgba(215,154,81,0.14), rgba(176,111,71,0.10));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pack-bar .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 0.5rem 1rem; padding: 0.55rem 0; text-align: center;
+}
+.pack-bar p { margin: 0; font-size: 0.86rem; color: var(--cream-dim); letter-spacing: 0.01em; }
+.pack-bar strong { color: var(--cream); font-weight: 600; }
+.pack-bar .pack-cta {
+  display: inline-block; padding: 0.34rem 0.8rem; border-radius: 999px;
+  background: var(--amber); color: #1a1410; font-weight: 600; font-size: 0.82rem;
+  text-decoration: none; white-space: nowrap;
+}
+.pack-bar .pack-cta:hover { background: var(--amber-bright); }
+@media (max-width: 560px) {
+  .pack-bar p { font-size: 0.8rem; }
+}
+
+/* ---------- byline disclosure ---------- */
+.byline-disclosure {
+  margin: 0.55rem 0 0; font-size: 0.78rem; color: var(--cream-faint);
+  letter-spacing: 0.02em;
+}
