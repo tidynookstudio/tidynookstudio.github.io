@@ -1193,3 +1193,27 @@ p { margin: 0 0 1.15em; }
   margin: 0.55rem 0 0; font-size: 0.78rem; color: var(--cream-faint);
   letter-spacing: 0.02em;
 }
+
+
+/* ---------- free sampler offer ---------- */
+.sampler {
+  max-width: var(--measure); margin: 1.4rem 0 1.6rem;
+  padding: 1rem 1.15rem; border: 1px solid var(--line-strong); border-radius: 12px;
+  background: rgba(215,154,81,0.06);
+}
+.sampler-kicker {
+  margin: 0 0 0.3rem; font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--amber);
+}
+.sampler-text { margin: 0 0 0.7rem; font-size: 0.95rem; color: var(--cream-dim); }
+.sampler-text strong { color: var(--cream); }
+.sampler-cta {
+  display: inline-block; padding: 0.55rem 1.05rem; border-radius: 999px;
+  background: var(--amber); color: #1a1410; font-weight: 600; font-size: 0.9rem;
+  text-decoration: none;
+}
+.sampler-cta:hover { background: var(--amber-bright); }
+@media (max-width: 560px) {
+  .sampler { padding: 0.85rem 0.9rem; }
+  .sampler-cta { display: block; text-align: center; }
+}
