@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /stats.html
+Disallow: /pins/
+Allow: /
+
+Sitemap: https://tidynookstudio.github.io/sitemap.xml
+Sitemap: https://tidynookstudio.github.io/sitemap-index.xml
