@@ -9,16 +9,16 @@
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:18px 16px 40px;color:#1d1d1f;background:#fff;line-height:1.4}
   h1{font-size:20px;margin:0 0 4px}
   p.sub{margin:0 0 18px;color:#666;font-size:13px}
-  .totals{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
-  .tot{flex:1 1 150px;border:1px solid #e3e3e3;border-radius:10px;padding:14px 16px}
-  .tot b{display:block;font-size:34px;line-height:1.1}
-  .tot span{font-size:12px;color:#666}
+ .totals{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+ .tot{flex:1 1 150px;border:1px solid #e3e3e3;border-radius:10px;padding:14px 16px}
+ .tot b{display:block;font-size:34px;line-height:1.1}
+ .tot span{font-size:12px;color:#666}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #eee;vertical-align:top}
   th{font-size:12px;color:#666;font-weight:600}
   td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   button{font:inherit;padding:9px 14px;border:1px solid #ccc;border-radius:8px;background:#fafafa}
-  .note{color:#666;font-size:12px;margin-top:18px}
+ .note{color:#666;font-size:12px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -66,7 +66,7 @@
 
 
   /* The site's own page list. Every URL in the sitemap becomes a row, using the
-     same key count.js writes: the path with .html stripped and slashes turned
+     same key count.js writes: the path with.html stripped and slashes turned
      into dashes, and "/" as home. */
   function pageFromUrl(u) {
     var p;
@@ -117,7 +117,7 @@
 
   function getOnce(key) {
     return fetch(BASE + key, { cache: "no-store" })
-      .then(function (r) {
+     .then(function (r) {
         return r.json().then(function (j) {
           if (typeof j.value === "number") return j.value;
           /* "Key not found" means the key has never been hit: a real zero.
@@ -126,7 +126,7 @@
           return null;
         });
       })
-      .catch(function () { return null; });
+     .catch(function () { return null; });
   }
 
   /* One quiet retry before calling a read failed: the counter sometimes drops
