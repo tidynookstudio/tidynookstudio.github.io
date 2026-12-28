@@ -1,0 +1,147 @@
+<!--
+  LIST PAGE TEMPLATE  -  copy this file, do not publish it as it is.
+
+  Where it goes: /posts/<topic>-list.html  (same pattern as
+  posts/under-bed-storage-list.html and posts/under-sink-storage-list.html).
+  One page per list pin. The page has to exist before the pin publishes.
+
+  Steps
+  1. Copy to /posts/<topic>-list.html. Keep the slug short and hyphenated, ending in -list.
+  2. Fill every {{PLACEHOLDER}}. {{URL}} is the full https URL of the new page.
+  3. Change robots from "noindex, nofollow" to "index, follow, max-image-preview:large".
+  4. One pick block per item, in the SAME ORDER as the pin. Each block needs the item's real
+     Amazon URL carrying tag=abdelrahma051-20, the item name, one paragraph on why it earns its
+     place, and a one-line spec. Copy prices, "bought last month" figures and dimensions from the
+     Amazon page or the pin itself - never invent or round them.
+  5. Add the page to sitemap.xml just before </urlset>, one line:
+     <url><loc>{{URL}}</loc><lastmod>{{DATE}}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  6. Link it once from the parent article's prose so it is not orphaned, and make sure the pin's
+     destination is exactly this URL.
+  7. Fill the Article JSON-LD block below with the same title, description, image and dates.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{URL}}">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tidy Nook Studio">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{OG_IMAGE}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#100d0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23100d0b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d79a51'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/assets/img/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css?v=6c5f48c1">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "{{TITLE}}", "description": "{{DESCRIPTION}}", "image": ["{{OG_IMAGE}}"], "datePublished": "{{DATE}}", "dateModified": "{{DATE}}", "author": {"@type": "Organization", "name": "Tidy Nook Studio"}, "publisher": {"@type": "Organization", "name": "Tidy Nook Studio"}, "mainEntityOfPage": "{{URL}}"}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>Tidy Nook Studio<span class="sub">Home &amp; small spaces</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul><li><a href="/">Home</a></li><li><a href="/posts.html" aria-current="page">Guides</a></li><li><a href="/shop.html">Shop</a></li><li><a href="/printables.html">Printables</a></li><li><a href="/about.html">About</a></li><li><a href="/contact.html">Contact</a></li></ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article>
+  <section class="article-head">
+    <div class="wrap">
+      <p class="kicker">{{CATEGORY}} &middot; {{DATE}}</p>
+      <h1>{{TITLE}}</h1>
+      <p class="article-lede">{{LEDE}}</p>
+      <div class="article-meta">
+        <span>By Tidy Nook Studio</span>
+        <span>{{READ_TIME}} min read</span>
+        <span>{{DATE}}</span>
+      </div>
+      <p class="byline-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="prose">
+
+<p>{{OPENING PARAGRAPH: what the list is for, and the one measurement or decision that decides the picks.}}</p>
+
+<p class="pick-disclosure"><strong>Paid links.</strong> As an Amazon Associate I earn from qualifying purchases. The Amazon buttons below are affiliate links and cost you nothing extra.</p>
+
+<h2>1. {{ITEM ONE HEADING}}</h2>
+<p>{{Why this one earns its place, in two or three sentences. Say what problem it solves in the space.}}</p>
+<div class="picks"><div class="pick"><div class="pick-text"><h3><a href="{{AMAZON_URL_1}}" rel="sponsored nofollow noopener" target="_blank">{{Item one name}}</a></h3><p>{{What it does, and the fact that decides between it and the next one.}}</p><p class="pick-dims">{{One-line spec, copied from the listing.}}</p></div><a class="pick-link" href="{{AMAZON_URL_1}}" rel="sponsored nofollow noopener" target="_blank">See {{item one}} on Amazon<span class="paid">paid link</span></a></div></div>
+
+<h2>2. {{ITEM TWO HEADING}}</h2>
+<p>{{Why this one earns its place.}}</p>
+<div class="picks"><div class="pick"><div class="pick-text"><h3><a href="{{AMAZON_URL_2}}" rel="sponsored nofollow noopener" target="_blank">{{Item two name}}</a></h3><p>{{What it does, and the fact that decides between it and the others.}}</p><p class="pick-dims">{{One-line spec, copied from the listing.}}</p></div><a class="pick-link" href="{{AMAZON_URL_2}}" rel="sponsored nofollow noopener" target="_blank">See {{item two}} on Amazon<span class="paid">paid link</span></a></div></div>
+
+<p class="pick-disclosure">Prices and stock change; the link is the current one. {{CLOSING NOTE: what to measure or check before buying, and which item to pick if the space is the tightest.}}</p>
+
+    </div>
+  </div>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>Tidy Nook Studio</a>
+        <p>Small-space organization and warm, moody home decor. Written for renters, small apartments and rooms that have to do two jobs at once.</p>
+        <p class="footer-social"><a href="https://www.instagram.com/tidynookstudio.co/" rel="me noopener" target="_blank">Instagram @tidynookstudio.co</a></p>
+      </div>
+      <div class="footer-col">
+        <h2>Read</h2>
+        <ul>
+          <li><a href="/posts.html">All guides</a></li>
+          <li><a href="/shop.html">Shop the guides</a></li>
+          <li><a href="/links.html">Link hub</a></li>
+          <li><a href="/posts/kitchen-organization-where-to-start.html">Kitchen organization</a></li>
+          <li><a href="/posts/small-kitchen-drawer-and-under-sink-organization.html">Kitchen drawers</a></li>
+          <li><a href="/posts/kitchen-cabinet-organization-that-fits.html">Kitchen cabinet</a></li>
+          <li><a href="/posts/refrigerator-organization-by-shelf-height.html">Refrigerator</a></li>
+          <li><a href="/posts/coffee-bar-organization-for-a-small-kitchen.html">Coffee bar</a></li>
+          <li><a href="/posts/rotating-corner-bookshelf.html">Bookshelf</a></li>
+          <li><a href="/posts/room-divider-for-a-studio-apartment.html">Room divider</a></li>
+          <li><a href="/posts/pantry-organization-for-a-small-kitchen.html">Pantry</a></li>
+          <li><a href="/posts/laundry-room-organization-for-a-small-space.html">Laundry</a></li>
+          <li><a href="/posts/desk-organization-for-a-small-apartment.html">Desk</a></li>
+          <li><a href="/posts/home-office-organization-for-a-desk-you-work-at.html">Home office</a></li>
+          <li><a href="/posts/garage-organization-that-still-fits-the-car.html">Garage</a></li>
+          <li><a href="/posts/closet-organization-for-a-small-closet.html">Closet</a></li>
+          <li><a href="/posts/linen-closet-organization-that-stays-sorted.html">Linen closet</a></li>
+          <li><a href="/posts/small-bathroom-storage-ideas.html">Small bathroom</a></li>
+          <li><a href="/posts/warm-moody-decor-on-a-budget.html">Warm, moody decor</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/affiliate-disclosure.html">Affiliate disclosure</a></li>
+          <li><a href="/privacy.html">Privacy policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="affiliate-line"><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Some links on this site are affiliate links, which means we may earn a small commission if you buy through them, at no extra cost to you. <a href="/affiliate-disclosure.html">Read the full disclosure</a>.</p>
+    <p class="copyright">&copy; 2026 Tidy Nook Studio. All photography on this site is original and created for Tidy Nook Studio.</p>
+  </div>
+</footer>
+</body>
+</html>
