@@ -1270,3 +1270,11 @@ p { margin: 0 0 1.15em; }
 .guide-card a.guide-buy{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--amber,#d79a51);color:#100d0b;font-weight:600;font-size:.9rem;text-decoration:none}
 .guide-card a.guide-buy:hover{background:var(--amber-bright,#f0c489)}
 @media (max-width:720px){.subscribe-inner{grid-template-columns:1fr}}
+
+/* product tile: the photo fills its box instead of floating inside it */
+.pick-img { background: #fff; overflow: hidden; }
+.pick-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 700px) {
+  .pick.wide-img { grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; }
+  .pick.wide-img .pick-img { max-width: 220px; aspect-ratio: 1 / 1; }
+}
