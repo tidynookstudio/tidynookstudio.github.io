@@ -290,24 +290,34 @@
   async function loadSources() {
     var rows = document.getElementById("srcrows");
     rows.innerHTML = '<tr><td colspan="2">Loading...</td></tr>';
-    var out = [];
     var known = 0;
     var srcVals = await getAll(SOURCES.map(function (s) { return "ref-" + s[0]; }));
     var incomplete = false;
+    var grouped = {};
+    var order = [];
     for (var i = 0; i < SOURCES.length; i++) {
       var v = srcVals[i];
       if (v === null) { incomplete = true; continue; }
-      if (v) { out.push([SOURCES[i][1], v]); known += v; }
+      if (!v) continue;
+      var label = SOURCES[i][1];
+      if (!grouped[label]) { grouped[label] = { total: 0, parts: [] }; order.push(label); }
+      grouped[label].total += v;
+      grouped[label].parts.push([SOURCES[i][0], v]);
+      known += v;
     }
+    var out = [];
+    order.forEach(function (label) {
+      out.push([label, grouped[label].total, grouped[label].parts]);
+    });
     var extra = await getAll(["ref-none", "real"]);
     var direct = extra[0];
     var total = extra[1];
     var unlabelled = (total === null || direct === null || incomplete) ? null : Math.max(0, total - direct - known);
-    if (direct) out.push(["Direct (no referrer)", direct]);
+    if (direct) out.push(["Direct (no referrer)", direct, []]);
     if (unlabelled === null) {
-      out.push(["No source recorded", null]);
+      out.push(["No source recorded", null, []]);
     } else if (unlabelled) {
-      out.push(["No source recorded (earlier visits or unnamed sites)", unlabelled]);
+      out.push(["No source recorded (earlier visits or unnamed sites)", unlabelled, []]);
     }
     out.sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
     rows.innerHTML = "";
@@ -319,6 +329,14 @@
       var tr = document.createElement("tr");
       var td1 = document.createElement("td");
       td1.textContent = row[0];
+      if (row[2] && row[2].length > 1) {
+        var sub = document.createElement("div");
+        sub.style.color = "#666";
+        sub.style.fontSize = "11px";
+        sub.style.marginTop = "2px";
+        sub.textContent = row[2].map(function (p) { return p[0] + " " + p[1]; }).join(" + ");
+        td1.appendChild(sub);
+      }
       var td2 = document.createElement("td");
       td2.className = "n";
       td2.textContent = row[1] === null ? "\u2014" : (row[1] || 0).toLocaleString();
@@ -326,7 +344,6 @@
       rows.appendChild(tr);
     });
   }
-
 
   /* One readable date for the snapshot line: "24 Dec, 6:16 PM", in the
      reader's timezone, never the browser's locale order. */
