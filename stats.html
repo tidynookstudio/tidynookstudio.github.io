@@ -43,6 +43,15 @@
   <thead><tr><th>Source</th><th class="n">Visitors</th></tr></thead>
   <tbody id="srcrows"><tr><td colspan="2">Loading...</td></tr></tbody>
 </table>
+<h2 style="font-size:16px;margin:28px 0 4px">Day by day</h2>
+<p class="sub" id="daystamp">Loading readings...</p>
+<div id="spark"></div>
+<table>
+  <thead><tr><th>Reading</th><th class="n">Visitors</th><th class="n">Reddit</th><th class="n">Amazon clicks</th><th class="n">Ko-fi clicks</th></tr></thead>
+  <tbody id="dayrows"><tr><td colspan="5">Loading...</td></tr></tbody>
+</table>
+<p class="note">One reading a day, taken at the same time each morning, stored in <code>/data/visits.json</code>. Each row is the difference from the reading before it, so it is what that day added rather than a running total. The first row is the whole count since it started.</p>
+
 <h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
 <p class="sub" id="substamp">Loading snapshot...</p>
 <table>
@@ -426,9 +435,73 @@
     stamp.textContent = "Their numbers pulled " + fmtWhen(latest.at) + " - " + (prev ? "delta against " + fmtWhen(prev.at) : "no earlier snapshot to compare yet") + ". Our own opens are logged before we open a post.";
   }
 
+  function sparkSvg(values) {
+    var w = 320, h = 46, max = Math.max.apply(null, values.concat([1]));
+    var step = values.length > 1 ? w / (values.length - 1) : w;
+    var pts = values.map(function (v, i) {
+      var y = h - 3 - (v / max) * (h - 8);
+      return (i * step).toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Visitors added each day">' +
+      '<polyline fill="none" stroke="#1d1d1f" stroke-width="2" points="' + pts + '"/></svg>';
+  }
+
+  async function loadDays() {
+    var rows = document.getElementById("dayrows");
+    var stampEl = document.getElementById("daystamp");
+    var sparkEl = document.getElementById("spark");
+    var data = null;
+    try {
+      var res = await fetch("/data/visits.json", { cache: "no-store" });
+      if (res.ok) data = await res.json();
+    } catch (e) { data = null; }
+    var list = (data && data.readings) ? data.readings.slice() : [];
+    if (!list.length) {
+      rows.innerHTML = '<tr><td colspan="5">No readings stored yet.</td></tr>';
+      stampEl.textContent = "No readings stored yet.";
+      return;
+    }
+    list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var out = [];
+    for (var i = list.length - 1; i >= 0; i--) {
+      var cur = list[i], prev = i > 0 ? list[i - 1] : null;
+      out.push({
+        label: cur.date + (cur.at ? ", " + cur.at : ""),
+        v: prev ? cur.visitors - prev.visitors : cur.visitors,
+        r: prev ? cur.reddit - prev.reddit : cur.reddit,
+        a: prev ? cur.amazon - prev.amazon : cur.amazon,
+        k: prev ? cur.kofi - prev.kofi : cur.kofi,
+        first: !prev
+      });
+    }
+    rows.innerHTML = "";
+    out.forEach(function (row) {
+      var tr = document.createElement("tr");
+      var td0 = document.createElement("td");
+      td0.textContent = row.label + (row.first ? " (whole count so far)" : "");
+      tr.appendChild(td0);
+      [row.v, row.r, row.a, row.k].forEach(function (val) {
+        var td = document.createElement("td");
+        td.className = "n";
+        td.textContent = (val || 0).toLocaleString();
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+    var chron = out.slice().reverse();
+    if (chron.length >= 2) {
+      sparkEl.innerHTML = sparkSvg(chron.map(function (d) { return d.v; }));
+      sparkEl.insertAdjacentHTML("beforeend", '<p class="note" style="margin:2px 0 0">Visitors added each day, oldest on the left. Peak day: ' + Math.max.apply(null, chron.map(function (d) { return d.v; })) + '.</p>');
+    } else {
+      sparkEl.innerHTML = "";
+    }
+    stampEl.textContent = "Last reading " + out[0].label + ". A day's figure is the difference from the reading before it.";
+  }
+
   document.getElementById("refresh").addEventListener("click", load);
   loadSubstack();
   loadSources();
+  loadDays();
   load();
 })();
 </script>
