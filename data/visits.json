@@ -1,0 +1,16 @@
+{
+  "note": "One reading a day, taken in the morning around 07:00 Cairo, read straight from the counter (abacus.jasoncameron.dev, namespace tidynookstudio2027). Each reading is the total at that moment. The stats page shows the difference between consecutive readings as that day's figure, so a running total never hides a dead day.",
+  "readings": [
+    {
+      "date": "2026-12-29",
+      "at": "06:15",
+      "visitors": 42,
+      "reddit": 3,
+      "facebook": 9,
+      "google": 2,
+      "direct": 23,
+      "amazon": 1,
+      "kofi": 2
+    }
+  ]
+}
