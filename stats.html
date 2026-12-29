@@ -292,6 +292,19 @@
     rows.innerHTML = '<tr><td colspan="2">Loading...</td></tr>';
     var known = 0;
     var srcVals = await getAll(SOURCES.map(function (s) { return "ref-" + s[0]; }));
+    /* The counter throttles when the whole list is asked for at once, and a
+       throttled key comes back null. Retry the ones that failed once, slowly,
+       so a single slow key cannot make a source look smaller than it is. */
+    var missing = [];
+    for (var mi = 0; mi < srcVals.length; mi++) { if (srcVals[mi] === null) missing.push(mi); }
+    if (missing.length) {
+      await pause(1500);
+      for (var mj = 0; mj < missing.length; mj++) {
+        var idx = missing[mj];
+        srcVals[idx] = await get("ref-" + SOURCES[idx][0]);
+        await pause(350);
+      }
+    }
     var incomplete = false;
     var grouped = {};
     var order = [];
