@@ -61,14 +61,6 @@ ml('account', '2893105');
 </table>
 <p class="note">One reading a day, taken at the same time each morning, stored in <code>/data/visits.json</code>. Each row is the difference from the reading before it, so it is what that day added rather than a running total. The first row is the whole count since it started.</p>
 
-<h2 style="font-size:16px;margin:28px 0 4px">Substack</h2>
-<p class="sub" id="substamp">Loading snapshot...</p>
-<table>
-  <thead><tr><th>Post</th><th class="n">Their views</th><th class="n">Their opens</th><th class="n">New views (ours removed)</th><th class="n">Arrived on site</th></tr></thead>
-  <tbody id="subrows"><tr><td colspan="5">Loading...</td></tr></tbody>
-</table>
-<p class="note">Two different measurements and they are never added together. <b>Their views</b> and <b>their opens</b> are Substack's own counts, pulled by us from their dashboard API and stored as a snapshot; they include our own checks and anything else Substack counts, so they are for trend only. <b>New views (ours removed)</b> is that same number minus the previous snapshot, minus every open we logged in <code>/data/our-views.json</code> in that window; it never goes below zero, and when every new view in the window was ours it says so underneath. <b>Arrived on site</b> is our own counter: a first-party hit recorded only when a reader follows a Substack link carrying <code>utm_source=substack</code>, with the same bot filter and <code>nc=1</code> guard as the rest of this page. That column is the one that means a person showed up.</p>
-
 <p class="note" id="pagenote"></p>
 <p class="note">Counts only real visitors: crawlers, first loads that arrived from nowhere, and us - our own browser carries a flag cookie, so nothing we open or click moves a number. Numbers are read from the counter each time this page opens, so they are never a stored copy.</p>
 <p><button id="refresh" type="button">Refresh</button></p>
@@ -382,22 +374,7 @@ ml('account', '2893105');
     } catch (e) {
       return String(iso).slice(0, 16).replace("T", " ");
     }
-  }
-
-  async function loadSubstack() {
-    var rows = document.getElementById("subrows");
-    var stamp = document.getElementById("substamp");
-    var snap = null;
-    try {
-      var r = await fetch("/data/substack.json", { cache: "no-store" });
-      snap = await r.json();
-    } catch (e) { snap = null; }
-    if (!snap || !snap.snapshots || !snap.snapshots.length) {
-      rows.innerHTML = '<tr><td colspan="5">No snapshot yet.</td></tr>';
-      stamp.textContent = "No snapshot stored yet.";
-      return;
-    }
-    var snaps = snap.snapshots;
+  }    var snaps = snap.snapshots;
     var latest = snaps[snaps.length - 1];
     var prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
     var ours = null;
@@ -538,7 +515,7 @@ ml('account', '2893105');
   }
 
   document.getElementById("refresh").addEventListener("click", load);
-  loadSubstack();
+  
   loadSources();
   loadDays();
   load();
