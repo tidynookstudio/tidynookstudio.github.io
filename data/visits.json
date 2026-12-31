@@ -22,6 +22,17 @@
       "direct": 25,
       "amazon": 1,
       "kofi": 2
+    },
+    {
+      "date": "2026-12-31",
+      "at": "07:19",
+      "visitors": 45,
+      "reddit": 3,
+      "facebook": 9,
+      "google": 2,
+      "direct": 25,
+      "amazon": 1,
+      "kofi": 2
     }
   ]
 }
