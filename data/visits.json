@@ -44,6 +44,17 @@
       "direct": 25,
       "amazon": 1,
       "kofi": 2
+    },
+    {
+      "date": "2027-01-02",
+      "at": "07:03",
+      "visitors": 46,
+      "reddit": 3,
+      "facebook": 9,
+      "google": 2,
+      "direct": 25,
+      "amazon": 1,
+      "kofi": 2
     }
   ]
 }
